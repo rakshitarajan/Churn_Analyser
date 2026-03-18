@@ -1,46 +1,3 @@
-"""
-Author : Mustafa Gürkan Çanakçi
-LinkedIn : https://www.linkedin.com/in/mgurkanc/
-"""
-
-# Project Name : Telco Churn Feature Engineering
-
-# Business Problem
-# In this project, we will develop a machine learning model that
-# can predict customers who will leave the company.
-# Before modelling , we will make the exploratory data analysis and feature engineering for its dataset.
-
-# Content of Variables:
-# CustomerID
-# Gender
-# SeniorCitizen
-# Partner
-# Dependents
-# tenure
-# PhoneService
-# MultipleLines
-# InternetService
-# OnlineSecurity
-# OnlineBackup
-# DeviceProtection
-# TechSupport
-# StreamingTV
-# StreamingMovies
-# Contract
-# PaperlessBiling
-# PaymentMethod
-# MonthlyCharges
-# TotalCharges
-# Churn - Diabetic ( 1 or 0 )
-
-
-
-########################################################################################
-#                           1.EXPLORATORY DATA ANALYSIS                                #
-########################################################################################
-
-# * 1.1.Importing necessary libraries*
-
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -58,13 +15,10 @@ pd.set_option('display.max_rows', None)
 pd.set_option('display.float_format', lambda x: '%.3f' % x)
 pd.set_option('display.width', 500)
 
-
-######################
-# * 1.2.Read the dataset*
-######################
+# Read Dataset
 df = pd.read_csv("datasets/Telco-Customer-Churn.csv")
 
-# * Checking the data*
+#Checking the data
 def check_data(dataframe,head=5):
     print(20*"-" + "Information".center(20) + 20*"-")
     print(dataframe.info())
@@ -81,53 +35,11 @@ def check_data(dataframe,head=5):
 
 check_data(df)
 
-
-####################################################################################
-# * 1.3.Define a Function to grab the Numerical and Categorical variables of its dataset*
-####################################################################################
-
 df.TotalCharges = pd.to_numeric(df.TotalCharges, errors='coerce')
 
 
 def grab_col_names(dataframe, cat_th=10, car_th=20):
-    """
-
-    Veri setindeki kategorik, numerik ve kategorik fakat kardinal değişkenlerin isimlerini verir.
-    Not: Kategorik değişkenlerin içerisine numerik görünümlü kategorik değişkenler de dahildir.
-
-    Parameters
-    ------
-        dataframe: dataframe
-                Değişken isimleri alınmak istenilen dataframe
-        cat_th: int, optional
-                numerik fakat kategorik olan değişkenler için sınıf eşik değeri
-        car_th: int, optinal
-                kategorik fakat kardinal değişkenler için sınıf eşik değeri
-
-    Returns
-    ------
-        cat_cols: list
-                Kategorik değişken listesi
-        num_cols: list
-                Numerik değişken listesi
-        cat_but_car: list
-                Kategorik görünümlü kardinal değişken listesi
-
-    Examples
-    ------
-        import seaborn as sns
-        df = sns.load_dataset("iris")
-        print(grab_col_names(df))
-
-
-    Notes
-    ------
-        cat_cols + num_cols + cat_but_car = toplam değişken sayısı
-        num_but_cat cat_cols'un içerisinde.
-        Return olan 3 liste toplamı toplam değişken sayısına eşittir: cat_cols + num_cols + cat_but_car = değişken sayısı
-
-    """
-
+    
     # cat_cols, cat_but_car
     cat_cols = [col for col in dataframe.columns if dataframe[col].dtypes == "O"]
     num_but_cat = [col for col in dataframe.columns if dataframe[col].nunique() < cat_th and
@@ -174,11 +86,6 @@ cat_cols
 num_cols
 # Out[10]: ['tenure', 'MonthlyCharges', 'TotalCharges']
 
-
-#####################################
-# * 1.5.Target Variable Analysis
-#####################################
-
 df["Churn"].value_counts()
 # Out[148]:
 # No     5174
@@ -221,11 +128,6 @@ def cat_summary(dataframe,col_name):
 for col in cat_cols:
     cat_summary(df,col)
 
-
-###############################################
-# * 1.4.Outliers Analysis
-###############################################
-
 # Define a Function about outlier threshold for data columns
 def outlier_th(dataframe, col_name, q1=0.25, q3=0.75):
     quartile1 = dataframe[col_name].quantile(q1)
@@ -259,11 +161,6 @@ for col in num_cols:
 for col in num_cols:
     print(col, check_outlier(df, col))
 
-
-################################
-# * 1.5.The Missing Values Analysis
-################################
-
 # Define a Function about missing values for dataset columns
 def missing_values_table(dataframe, na_name=False):
     na_columns = [col for col in dataframe.columns if dataframe[col].isnull().sum() > 0]
@@ -278,34 +175,15 @@ def missing_values_table(dataframe, na_name=False):
 
 missing_values_table(df)
 
-
-#########################
-# * 1.6.Correlation Analysis
-#########################
-
 corr_matrix = df[num_cols].corr()
 corr_matrix
 
-
-########################################################################################
-#                           2.FEATURE ENGINEERING                                      #
-########################################################################################
-
-
-###############################################
-# * 2.1.Processing for Missing Values and Outliers
-###############################################
 df.isnull().sum()
 na_cols = missing_values_table(df, True)
 
 df["TotalCharges"] = df["TotalCharges"].fillna(df["TotalCharges"].mean())
 
 df.isnull().sum()
-
-
-###############################################
-# * 2.2.Creating New Feature Interactions
-###############################################
 
 df.head()
 
@@ -329,7 +207,6 @@ df.loc[((df['gender'] == 1) & (df["SeniorCitizen"]== 0)), 'SENIOR/YOUNG_GENDER']
 df.groupby("SENIOR/YOUNG_GENDER").agg({"Churn": ["mean","count"]})
 
 
-# Telefon hizmeti kullanan/kullanmayan kadın/erkek müşteriler
 df.loc[((df['gender'] == 0) & (df["PhoneService"]== "Yes")), 'PHONE_SER_GENDER'] ="phone_ser_male"
 df.loc[((df['gender'] == 0) & (df["PhoneService"]== "No")), 'PHONE_SER_GENDER'] ="no_phone_ser_male"
 df.loc[((df['gender'] == 1) & (df["PhoneService"]== "Yes")), 'PHONE_SER_GENDER'] ="phone_service_female"
@@ -337,7 +214,6 @@ df.loc[((df['gender'] == 1) & (df["PhoneService"]== "No")), 'PHONE_SER_GENDER'] 
 
 df.groupby("PHONE_SER_GENDER").agg({"Churn": ["mean","count"]})
 
-# Baklamakla yükümlü olan kadın/erkek müşteriler
 df.loc[((df['gender'] == 0) & (df["Dependents"]== "Yes")), 'DEPEND_GENDER'] ="dependent_male"
 df.loc[((df['gender'] == 0) & (df["Dependents"]== "No")), 'DEPEND_GENDER'] ="undependent_male"
 df.loc[((df['gender'] == 1) & (df["Dependents"]== "Yes")), 'DEPEND_GENDER'] ="dependent_female"
@@ -345,7 +221,6 @@ df.loc[((df['gender'] == 1) & (df["Dependents"]== "No")), 'DEPEND_GENDER'] ="und
 
 df.groupby("DEPEND_GENDER").agg({"Churn": ["mean","count"]})
 
-# Bir/Birden Fazla ya da hiç hattı olmayan erkek/kadın müşterilerin kategorisi
 df.loc[((df['gender'] == 0) & (df["MultipleLines"]== "Yes")), 'PHONE_LINE_GENDER'] ="multiple_lines__male"
 df.loc[((df['gender'] == 0) & (df["MultipleLines"]== "No")), 'PHONE_LINE_GENDER'] ="single_line__male"
 df.loc[((df['gender'] == 0) & (df["MultipleLines"]== "No phone service")), 'PHONE_LINE_GENDER'] ="no_line__male"
@@ -355,7 +230,6 @@ df.loc[((df['gender'] == 1) & (df["MultipleLines"]== "No phone service")), 'PHON
 
 df.groupby("PHONE_LINE_GENDER").agg({"Churn": ["mean","count"]})
 
-# Ödeme yöntemi farklı olan kadın/erkek müşterilerin kategorisi
 df.loc[((df['gender'] == 0) & (df["PaymentMethod"]== "Electronic check")), 'GENDER_PAYMENT'] ="male_electronic_check_pay"
 df.loc[((df['gender'] == 0) & (df["PaymentMethod"]== "Mailed check")), 'GENDER_PAYMENT'] ="male_mailed_check_pay"
 df.loc[((df['gender'] == 0) & (df["PaymentMethod"]== "Bank transfer (automatic)")), 'GENDER_PAYMENT'] ="male_bank_transfer_pay"
@@ -368,7 +242,6 @@ df.loc[((df['gender'] == 1) & (df["PaymentMethod"]== "Credit card (automatic)"))
 
 df.groupby("GENDER_PAYMENT").agg({"Churn": ["mean","count"]})
 
-# Kadın/Erkek Müşterilerin Sözleşme Süresi
 df.loc[((df['gender'] == 0) & (df["Contract"]== "Month-to-month")), 'GENDER_CONTRACT'] ="male_monthly_contract"
 df.loc[((df['gender'] == 0) & (df["Contract"]== "One year")), 'GENDER_CONTRACT'] ="male_one_year_contact"
 df.loc[((df['gender'] == 0) & (df["Contract"]== "Two year")), 'GENDER_CONTRACT'] ="male_two_year_contact"
@@ -378,7 +251,6 @@ df.loc[((df['gender'] == 1) & (df["Contract"]== "Two year")), 'GENDER_CONTRACT']
 
 df.groupby("GENDER_CONTRACT").agg({"Churn": ["mean","count"]})
 
-# Yaşlı/Genç Kadın/Erkek Müşterilerin Internet Servis Sağlayıcısının Kategorisi
 df.loc[((df['SENIOR/YOUNG_GENDER'] == "senior_male") & (df["InternetService"]== "Fiber optic")), 'SEN_YNG_GENDER_INTERNET_SER'] ="senior_male_fiber_internet"
 df.loc[((df['SENIOR/YOUNG_GENDER'] == "senior_male") & (df["InternetService"]== "DSL")), 'SEN_YNG_GENDER_INTERNET_SER'] ="senior_male_dsl_internet"
 df.loc[((df['SENIOR/YOUNG_GENDER'] == "senior_male") & (df["InternetService"]== "No")), 'SEN_YNG_GENDER_INTERNET_SER'] ="senior_male_no_internet"
@@ -395,7 +267,6 @@ df.loc[((df['SENIOR/YOUNG_GENDER'] == "young_female") & (df["InternetService"]==
 df.groupby("SEN_YNG_GENDER_INTERNET_SER").agg({"Churn": ["mean","count"]})
 
 
-# Kadın/Erkek İnternet Servis,Çevrimiçi Güvenlik ve Yedeği olan Kadın/Erkek Müşterilerin Kategorisi
 
 df.loc[((df['gender'] == 0) & (df["InternetService"]== "Fiber optic") & ((df["OnlineSecurity"]== "Yes"))), 'INT_SEC_SERV_GENDER'] ="male_fiber_int_security"
 df.loc[((df['gender'] == 0) & (df["InternetService"]== "Fiber optic") & ((df["OnlineSecurity"]== "No"))), 'INT_SEC_SERV_GENDER'] ="male_fiber_int_no_security"
@@ -408,9 +279,7 @@ df.loc[((df['gender'] == 1) & (df["InternetService"]== "DSL") & ((df["OnlineSecu
 
 df.groupby("INT_SEC_SERV_GENDER").agg({"Churn": ["mean","count"]})
 
-###############################################
-# * 2.3.Processing Encoding and One-Hot Encoding
-###############################################
+
 le = LabelEncoder()
 
 binary_cols = [col for col in df.columns if df[col].dtype not in [int, float]
@@ -436,18 +305,10 @@ ohe_cols = [col for col in df.columns if 30 >= df[col].nunique() > 2]
 df = one_hot_encoder(df, ohe_cols)
 df.head()
 
-###############################################
-# * 2.4.Standardization for numerical variables
-###############################################
 scaler = StandardScaler()
 df[num_cols] = scaler.fit_transform(df[num_cols])
 
 df[num_cols].head()
-
-
-###############################################
-# * 2.5.Create Modelling
-###############################################
 
 y = df["Churn"]
 X = df.drop(["customerID","Churn"], axis=1)
